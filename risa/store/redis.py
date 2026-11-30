@@ -172,7 +172,10 @@ class RedisStore(protocol.Store):
     @typing.override
     async def put_if_version(self, key: str, value: bytes, *, expected: int, ttl: float | None) -> int | None:
         await self._inspect()
-        written = await self._cas_script(keys=[_state_key(key)], args=[value, expected, _ttl_argument(ttl)])
+        written = typing.cast(
+            "int | None",
+            await self._cas_script(keys=[_state_key(key)], args=[value, expected, _ttl_argument(ttl)]),
+        )
         return None if written is None else int(written)
 
     @typing.override
