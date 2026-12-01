@@ -105,7 +105,7 @@ def test_running_twice_gives_identical_files(built: pathlib.Path, assets: pathli
 
 def _sticker_at(sticker: Image.Image, x: int, y: int) -> tuple[int, int, int, int]:
     scale = STICKER_HEIGHT / (MASCOT_HEIGHT + 2 * STICKER_PADDING)
-    return sticker.getpixel((round((x + STICKER_PADDING) * scale), round((y + STICKER_PADDING) * scale)))  # type: ignore[return-value]
+    return sticker.getpixel((round((x + STICKER_PADDING) * scale), round((y + STICKER_PADDING) * scale)))  # type: ignore[return-value]  # ty: ignore[invalid-explicit-return]
 
 
 def test_the_sticker_is_1600_pixels_tall_with_alpha(built: pathlib.Path) -> None:

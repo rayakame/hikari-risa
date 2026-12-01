@@ -32,6 +32,7 @@ from risa import binding as binding_
 from risa import codecs
 from risa import errors
 from risa.internal import codec
+from risa.internal import names
 from risa.internal import registry
 from risa.state import placement as placement_
 from risa.state import schema as schema_
@@ -182,7 +183,7 @@ class HandlerMethod[V: View, **P]:
                 version=self._version,
                 token=self._token,
                 signature=self.signature,
-                func_name=self._func.__qualname__,
+                func_name=names.qualname_of(self._func),
                 owner=self.owner,
             ),
         )
@@ -261,12 +262,21 @@ def handler(
         Whether the view's `load` runs before the handler. With `False` the handler gets the
         props at their defaults, and so does a rerender in that click, which suits a handler
         that needs none of them or fills them itself.
+
+    Raises
+    ------
+    TypeError
+        If it decorates something that is no function, such as a `functools.partial`.
     """  # ruff:ignore[docstring-missing-returns]
 
     def decorate(f: collections.abc.Callable[..., collections.abc.Awaitable[None]]) -> HandlerMethod[View, ...]:
+        name = names.name_of(f)
+        if name is None:
+            msg = f"@risa.handler takes a method of a view, and got a {type(f).__name__}"
+            raise TypeError(msg)
         return HandlerMethod(
             f,
-            handler_id=handler_id if handler_id is not None else f.__name__,
+            handler_id=handler_id if handler_id is not None else name,
             version=version,
             defer=defer,
             hooks=hooks,
@@ -318,8 +328,12 @@ class View(msgspec.Struct):
         raise NotImplementedError
 
     if typing.TYPE_CHECKING:
-        # An override names whatever it wants injected, which no method signature here could allow.
-        load: typing.ClassVar[collections.abc.Callable[..., collections.abc.Awaitable[None]]]
+        # An override names whatever it wants injected, and `*args: Any, **kwargs: Any` is how a method spells `...`.
+        def load(  # ruff:ignore[undocumented-public-method]
+            self,
+            *args: typing.Any,  # ruff:ignore[any-type]
+            **kwargs: typing.Any,  # ruff:ignore[any-type]
+        ) -> collections.abc.Awaitable[None]: ...
     else:
 
         async def load(self) -> None:

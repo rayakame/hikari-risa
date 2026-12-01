@@ -37,7 +37,7 @@ def test_the_placements_are_the_public_surface() -> None:
 
 def test_a_stored_view_must_say_what_its_entries_cost_in_time() -> None:
     with pytest.raises(TypeError):
-        placement.InStore()  # type: ignore[call-arg]
+        placement.InStore()  # type: ignore[call-arg]  # ty: ignore[missing-argument]
 
 
 def test_keeping_entries_forever_is_spelled_out_rather_than_omitted() -> None:
@@ -60,7 +60,7 @@ def test_a_placement_cannot_be_edited_after_a_view_declares_it() -> None:
     stored = placement.InStore(ttl=60)
 
     with pytest.raises(AttributeError):
-        stored.ttl = 30  # type: ignore[misc]
+        stored.ttl = 30  # type: ignore[misc]  # ty: ignore[invalid-assignment]
 
 
 def test_two_placements_of_the_same_shape_are_equal() -> None:

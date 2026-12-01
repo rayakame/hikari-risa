@@ -270,8 +270,9 @@ A parameter is injected if it has an annotation and either no default or the def
 parameters are left alone. A parameter with no annotation gets nothing, so the click fails with a `TypeError`.
 
 `risa.INJECTED` tells your type checker that nobody has to pass the parameter. [`on_outdated`](10-changing-a-view-safely.md#on_outdated),
-`on_state_missing` and a function of your own that you call with no arguments need it. In a handler it also marks a wire type as
-injected: `limit: int = risa.INJECTED`.
+`on_state_missing` and a function of your own that you call with no arguments need it, and so does a
+[hook without a view parameter](13-hooks.md) under a type checker with intersection types. In a handler it also marks a wire
+type as injected: `limit: int = risa.INJECTED`.
 
 ## Injection context
 

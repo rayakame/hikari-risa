@@ -30,6 +30,7 @@ import msgspec
 
 from risa import errors
 from risa import view as view_
+from risa.internal import names
 
 if typing.TYPE_CHECKING:
     import collections.abc
@@ -74,6 +75,10 @@ type ErrorHandler = collections.abc.Callable[
 
 
 class _HookDecorator(typing.Protocol):
+    # A checker with intersection types solves the next overload for any third parameter, as `Dependency & View`.
+    @typing.overload
+    def __call__(self, func: HookFunction[[]], /) -> ExecutionHook[view_.View]: ...
+
     @typing.overload
     def __call__[V: view_.View, **P](self, func: ViewHookFunction[V, P], /) -> ExecutionHook[V]: ...
 
@@ -407,12 +412,15 @@ def hook(step: ExecutionStep, /, *, skip_when_failed: bool = False, name: str | 
     view class gets the view, with its durable state, and the hook then runs only on clicks
     that reach one; without it the hook runs on every click that reaches the view or one of
     its fallbacks, `View.on_outdated` and `View.on_state_missing`. Every further parameter is
-    injected, as a handler's are. A hook fails the click by raising: a handler that has not
-    run yet no longer runs, the exception reaches the error handlers, and the hooks after it
-    still run unless they were made with `skip_when_failed=True`.
+    injected, as a handler's are. In a hook without a view parameter, give an injected
+    parameter the default `risa.INJECTED`: a type checker with intersection types, such as
+    ty, reads a third parameter without one as the view. A hook fails the click by raising:
+    a handler that has not run yet no longer runs, the exception reaches the error handlers,
+    and the hooks after it still run unless they were made with `skip_when_failed=True`.
 
     Annotate the view parameter with the class alone: for `Poll | None`, `client.add_view`
-    raises `HookDeclarationError`. A hook for one view class belongs on that view or its
+    raises `HookDeclarationError`. Give it no default either, or a type checker takes the
+    hook for one without a view. A hook for one view class belongs on that view or its
     handlers, or its view parameter names a base class of every view it runs for. Your type
     checker refuses a `Poll` hook on the client, and `client.add_view` raises
     `HookDeclarationError` for a hook that takes a view of another class. With
@@ -436,18 +444,18 @@ def hook(step: ExecutionStep, /, *, skip_when_failed: bool = False, name: str | 
     Raises
     ------
     HookDeclarationError
-        If `step` is `ExecutionSteps.INVOKE`, which runs the handler and no hooks.
+        If `step` is `ExecutionSteps.INVOKE`, which runs the handler and no hooks, or if the
+        hook is no function, such as a `functools.partial`.
     """
     if step == ExecutionSteps.INVOKE:
         reason = "INVOKE runs the handler and takes no hooks; use PRE_INVOKE or POST_INVOKE"
         raise errors.HookDeclarationError(name or "<hook>", reason)
 
     def decorate(func: collections.abc.Callable[..., collections.abc.Awaitable[None]]) -> ExecutionHook[view_.View]:
-        return ExecutionHook(
-            func,
-            step=step,
-            skip_when_failed=skip_when_failed,
-            name=name if name is not None else func.__name__,
-        )
+        own = names.name_of(func)
+        if own is None:
+            reason = f"it is a {type(func).__name__}, and a hook has to be a function"
+            raise errors.HookDeclarationError(name or type(func).__name__, reason)
+        return ExecutionHook(func, step=step, skip_when_failed=skip_when_failed, name=name or own)
 
     return typing.cast("_HookDecorator", decorate)

@@ -9,7 +9,7 @@ an application: the public API surface and its type annotations are the product.
 Everything runs through `uv` and `nox`. Do not `pip install` anything.
 
 ```sh
-uv run --group nox nox            # reformat, ruff, slotscheck, pyright, pytest, audit, docs
+uv run --group nox nox            # reformat, ruff, slotscheck, pyright, ty, pytest, audit, docs
 uv run --group nox nox -s ruff    # a single session
 uv run --group nox nox -s compat  # the tests at the oldest and newest versions the dependency ranges allow
 uv run --group pytest pytest -q   # fast inner loop while iterating
@@ -50,8 +50,8 @@ Each section of the site opens on an overview, its `index.md`, whose `risa-overv
 from the first line of the module's docstring.
 
 A guide page links a concept to the chapter that explains it, and that chapter links it to the API reference; a concept
-with no chapter yet links to the reference. A page's risa code comes from a real file in `docs/examples/`, which starts with the license header and which ruff and
-pyright check; another library's code, such as miru's on the comparison page, stays inline. Mark a section with `# --8<-- [start:name]` and `# --8<-- [end:name]`, show it on the page with
+with no chapter yet links to the reference. A page's risa code comes from a real file in `docs/examples/`, which starts with the license header and which ruff,
+pyright and ty check; another library's code, such as miru's on the comparison page, stays inline. Mark a section with `# --8<-- [start:name]` and `# --8<-- [end:name]`, show it on the page with
 `--8<-- "file.py:name"` inside a fence, and show the whole file with `--8<-- "file.py:20:"` in a collapsed
 `??? example "Full file"` block. For its preview, add an entry to `docs/examples/previews.toml` and put one top-level line,
 `--8<-- "previews/<id>.html"`, directly after the code block, never inside a `div markdown`.
@@ -127,15 +127,17 @@ the release's docs, so they never name a version PyPI lacks. A GitHub pre-releas
 |---|---|
 | Python floor | 3.12 (PEP 695 `type X = ...` and `class Foo[T]` are available) |
 | Formatter / linter | ruff, `select = ["ALL"]`, `preview = true`, line length 120 |
-| Type checker | pyright, `typeCheckingMode = "strict"` |
+| Type checkers | pyright, `typeCheckingMode = "strict"`, and ty beside it |
 | Tests | pytest, `asyncio_mode = "auto"`, warnings are errors |
 | Slots | slotscheck, `require-subclass = true` (see `[tool.slotscheck]`) |
 
-pyright strict is the CI gate and is non-negotiable: for a `py.typed` library it is the
-guarantee shipped to downstream users. `ty` was evaluated in July 2026 and rejected: no strict
-mode, no annotation-completeness rules, and Protocol support is its weakest area (4 of 11
-conformance tests unsupported, including variance). Revisit if
-[astral-sh/ty#527](https://github.com/astral-sh/ty/issues/527) closes.
+pyright strict gates CI and is non-negotiable: for a `py.typed` library it is the
+guarantee shipped to downstream users. ty gates it too since its 1.0, so that risa's types
+hold for users who check with ty: `tests/risa/typing_guard.py` pins for both checkers what they
+must accept and reject. In `risa/` every ty rule is an error, apart from the ones `pyproject.toml`
+names with their reason, and elsewhere its default levels hold. It does not take pyright's place:
+it has no strict mode ([astral-sh/ty#527](https://github.com/astral-sh/ty/issues/527)) and no
+annotation-completeness rules, and its reports of unknown types, the `unsound-*` rules, are off here.
 
 ## Code style
 
@@ -159,7 +161,8 @@ time rather than after the lint output.
   with this rule.
 - **Docstrings of the public API name no types.** The reference takes them from the code, so
   `self.needed: int = needed` carries its annotation even where pyright would infer it,
-  a public `typing.Final` is subscripted, and a `Returns` or `Yields` section opens with a lone `:`
+  a public `typing.Final` is subscripted (`bind` alone is not, so that a type checker sees `functools.partial`
+  itself), and a `Returns` or `Yields` section opens with a lone `:`
   line, since numpy style would read its first line as a type.
 - **Comments only for a why the code cannot show**: a workaround, a constraint that is not
   obvious, a link to an issue. One line, never what the code does or what changed. The
@@ -181,6 +184,8 @@ time rather than after the lint output.
   place star re-exports are acceptable.
 - Prefer `# type: ignore[rule]` over `# pyright: ignore[rule]` where both work.
   `reportUnnecessaryTypeIgnoreComment` is an error, so unused suppressions fail the build.
+  ty reads neither for a rule of its own: a line both checkers reject carries `# ty: ignore[rule]`
+  as well, and an unused one fails the build too.
 
 ## Placement and ordering
 
@@ -229,6 +234,7 @@ risa/
     registry.py     ViewMeta, HandlerRecord, the cookie -> view registries
     reader.py       the message-component walk that reassembles chunked state
     locks.py        KeyedLocks, shared by MessageBackend, MemoryStore and LeaseLocks
+    names.py        the name of a callable, for ids and messages
     leases.py       LeaseLocks, the cross-process lease lock behind RedisStore and PostgresStore
   state/            risa's own state machinery; users never implement against it
     schema.py       StateSchema: durable fields, packing, prefix fingerprints
@@ -264,7 +270,7 @@ assets/             the artwork, the social preview and the GitHub App's logo; w
 tools/              optimize_images, check_dist (what the wheel and sdist hold), docs/prepare (stage artwork, draw previews), docs/manifest (read previews.toml), docs/render_example (build an example's views), docs/discord_html (draw a preview), docs/check_api (reference coverage and annotations), docs/griffe_structs (msgspec Struct signatures for the reference), docs/embeds (each page's Discord link preview, a risa view), docs/check_site (site invariants), docs/publish (place a version or a pull request's preview in gh-pages)
 zensical.toml       the docs site configuration
 tests/              mirrors the package layout
-noxfile.py          reformat / format-check / ruff / slotscheck / pyright / pytest / compat / audit / docs / release
+noxfile.py          reformat / format-check / ruff / slotscheck / pyright / ty / pytest / compat / audit / docs / release
 ruff.toml           lint + format config (NOT in pyproject.toml)
 codecov.yml         what Codecov holds a pull request's coverage to, and what its comment shows
 ```

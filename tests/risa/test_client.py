@@ -2472,7 +2472,7 @@ async def test_build_of_a_stored_view_writes_its_record_first() -> None:
 
     ids = ids_of((await built.build(Notebook(entries=["eggs"]))).components)
 
-    fragment = codecs.BASE85.decode(codec.parse_custom_id(ids[0]).fragment)  # type: ignore[union-attr]
+    fragment = codecs.BASE85.decode(codec.parse_custom_id(ids[0]).fragment)  # type: ignore[union-attr]  # ty: ignore[missing-union-attribute]
     located = anchor.StoreAnchor.parse(fragment)
     assert located is not None
     assert await store.get_versioned(f"test:1:{located.token}") is not None
@@ -2613,7 +2613,7 @@ async def test_a_leftover_commit_on_an_ephemeral_origin_writes_nothing_and_says_
     interaction = click(ids, 0)
     interaction.custom_id = ids_of(
         build_.plan(ui.Row(ui.Button(Notebook().whisper)), registry.require_meta(Notebook)).emit(
-            codecs.BASE85.decode(codec.parse_custom_id(ids[0]).fragment),  # type: ignore[union-attr]
+            codecs.BASE85.decode(codec.parse_custom_id(ids[0]).fragment),  # type: ignore[union-attr]  # ty: ignore[missing-union-attribute]
         )
     )[0]
     interaction.message.flags = hikari.MessageFlag.EPHEMERAL
@@ -2670,7 +2670,7 @@ async def test_a_failed_leftover_commit_still_refreshes_the_ttl() -> None:
     interaction = click(ids, 0)
     interaction.custom_id = ids_of(
         build_.plan(ui.Row(ui.Button(Notebook().whisper)), registry.require_meta(Notebook)).emit(
-            codecs.BASE85.decode(codec.parse_custom_id(ids[0]).fragment),  # type: ignore[union-attr]
+            codecs.BASE85.decode(codec.parse_custom_id(ids[0]).fragment),  # type: ignore[union-attr]  # ty: ignore[missing-union-attribute]
         )
     )[0]
     interaction.message.flags = hikari.MessageFlag.EPHEMERAL
@@ -4008,7 +4008,7 @@ class Saved(risa.View):
 async def cannot_be_resolved(
     _pipeline: risa.ExecutionPipeline,
     _ctx: risa.ComponentContext,
-    _view: risa.Nope,  # type: ignore[reportAttributeAccessIssue]
+    _view: risa.Nope,  # type: ignore[reportAttributeAccessIssue]  # ty: ignore[missing-attribute]
 ) -> None: ...
 
 
@@ -4221,7 +4221,7 @@ async def test_an_unhandled_click_is_logged_once_with_every_failure(caplog: pyte
 
     (record,) = [record for record in caplog.records if record.levelno >= logging.ERROR]
     assert "failed in hook 'client check' (CHECKS) and hook 'client after' (POST_INVOKE)" in record.getMessage()
-    assert record.exc_info is not None
+    assert record.exc_info
     assert isinstance(record.exc_info[1], ExceptionGroup)
     group = typing.cast("ExceptionGroup[Exception]", record.exc_info[1])
     assert [str(error) for error in group.exceptions] == ["client check", "client after"]

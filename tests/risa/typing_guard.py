@@ -53,15 +53,16 @@ class LoadsNothing(risa.View):
 
 class LoadsReturningSomething(risa.View):
     @typing.override
-    async def load(self, service: GuardService) -> str: ...  # type: ignore[reportIncompatibleVariableOverride]
+    async def load(self, service: GuardService) -> str:  # type: ignore[reportIncompatibleMethodOverride]  # ty: ignore[incompatible-method-override]
+        return ""
 
 
 class LoadsSynchronously(risa.View):
     @typing.override
-    def load(self, service: GuardService) -> None: ...  # type: ignore[reportIncompatibleVariableOverride]
+    def load(self, service: GuardService) -> None: ...  # type: ignore[reportIncompatibleMethodOverride]  # ty: ignore[incompatible-method-override]
 
 
-def pyright_must_accept(view: Guard) -> None:
+def checkers_must_accept(view: Guard) -> None:
     ui.Button(risa.bind(view.vote, "Red"))
     ui.Button(risa.bind(view.vote, "Red", 5))
     ui.Button(risa.bind(view.vote, count=5, option="Red"))
@@ -70,11 +71,11 @@ def pyright_must_accept(view: Guard) -> None:
     ui.Button(view.vote)
 
 
-def pyright_must_reject(view: Guard) -> None:
-    risa.bind(view.vote, 5)  # type: ignore[reportArgumentType]
-    risa.bind(view.vote, "Red", "five")  # type: ignore[reportArgumentType]
-    risa.bind(view.vote, colour="Red")  # type: ignore[reportCallIssue]
-    risa.bind(view.buy, "not-a-snowflake")  # type: ignore[reportArgumentType]
+def checkers_must_reject(view: Guard) -> None:
+    risa.bind(view.vote, 5)  # type: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+    risa.bind(view.vote, "Red", "five")  # type: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
+    risa.bind(view.vote, colour="Red")  # type: ignore[reportCallIssue]  # ty: ignore[unknown-argument]
+    risa.bind(view.buy, "not-a-snowflake")  # type: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
 
 def rendered_is_spreadable(rendered: ui.Rendered, rest: hikari.api.RESTClient) -> None:
@@ -91,10 +92,26 @@ async def any_view_check(
 ) -> None: ...
 
 
-def hooks_pyright_must_accept(app: risa.GatewayClientAppT) -> None:
-    risa.client_from_app(app, hooks=[any_view_check])
+@risa.hook(risa.ExecutionSteps.CHECKS)
+async def injected_check(
+    pipeline: risa.ExecutionPipeline, ctx: risa.ComponentContext, service: GuardService = risa.INJECTED
+) -> None: ...
+
+
+def hooks_checkers_must_accept(app: risa.GatewayClientAppT) -> None:
+    risa.client_from_app(app, hooks=[injected_check])
     risa.register(name="typing-guard-hooked", hooks=[guard_check, any_view_check])
 
 
-def hooks_pyright_must_reject(app: risa.GatewayClientAppT) -> None:
-    risa.client_from_app(app, hooks=[guard_check])  # type: ignore[reportArgumentType]
+def hooks_pyright_alone_accepts(app: risa.GatewayClientAppT) -> None:
+    # ty reads an injected third parameter without a default as the view, of type `GuardService & View`.
+    risa.client_from_app(app, hooks=[any_view_check])  # ty: ignore[no-matching-overload]
+
+
+def options_pyright_alone_rejects(app: risa.GatewayClientAppT) -> None:
+    # ty reads `**options: Unpack[...]` as open to any other keyword.
+    risa.client_from_app(app, nonsense=1)  # type: ignore[reportCallIssue]
+
+
+def hooks_checkers_must_reject(app: risa.GatewayClientAppT) -> None:
+    risa.client_from_app(app, hooks=[guard_check])  # type: ignore[reportArgumentType]  # ty: ignore[no-matching-overload]

@@ -235,7 +235,7 @@ class _SlidingWindow(_Cooldown):
     @typing.override
     async def undo(self, ctx: context.ComponentContext, client: client_.Client) -> None:
         async with self._ledger.open(ctx, client) as entry:
-            uses = await entry.read(list[float])
+            uses = await entry.read(list[float]) or []
             if uses:
                 await entry.write(uses[:-1], ttl=self._length)
 

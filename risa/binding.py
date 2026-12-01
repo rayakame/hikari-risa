@@ -54,7 +54,8 @@ type Handlerish = (
 )
 """What a component takes as its handler: `self.vote`, or `risa.bind(self.vote, 2)`."""
 
-bind: typing.Final[type[functools.partial[collections.abc.Awaitable[None]]]] = functools.partial
+# The annotation names no type: ty checks a partial's arguments only where it sees the class itself.
+bind: typing.Final = functools.partial
 """Put a handler on a component together with its wire arguments.
 
 `ui.Button(risa.bind(self.vote, 2))` routes a click on that button to

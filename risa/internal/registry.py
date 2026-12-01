@@ -212,7 +212,7 @@ def require_meta(obj: type[View] | View) -> ViewMeta:
         If the class was never registered.
     """
     cls = obj if isinstance(obj, type) else type(obj)
-    meta = meta_of(cls)
+    meta = meta_of(cls)  # ty: ignore[invalid-argument-type]
     if meta is None:
         raise errors.NotAViewError(cls.__name__)
     return meta

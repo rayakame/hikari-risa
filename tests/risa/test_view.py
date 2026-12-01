@@ -19,6 +19,7 @@
 # SOFTWARE.
 from __future__ import annotations
 
+import functools
 import typing
 import unittest.mock
 
@@ -268,6 +269,12 @@ def test_load_is_true_unless_the_handler_is_made_with_load_false() -> None:
     assert risa.handler(load=False)(press).load is False
 
 
+@pytest.mark.parametrize("handler_id", [None, "press"])
+def test_a_handler_made_of_something_that_is_no_function_is_refused(handler_id: str | None) -> None:
+    with pytest.raises(TypeError, match="takes a method of a view, and got a partial"):
+        risa.handler(handler_id=handler_id)(functools.partial(Machine.press.func))
+
+
 def test_bind_packages_identity_with_an_empty_payload() -> None:
     bound = engine(Machine().press).bind()
     expected = risa.Binding(
@@ -276,7 +283,7 @@ def test_bind_packages_identity_with_an_empty_payload() -> None:
         token=Machine.press.token,
         fingerprint="",
         frames=(),
-        func_name=Machine.press.func.__qualname__,
+        func_name="Machine.press",
         owner=Machine,
     )
     assert bound == expected

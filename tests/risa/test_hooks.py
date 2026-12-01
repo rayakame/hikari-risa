@@ -19,6 +19,7 @@
 # SOFTWARE.
 from __future__ import annotations
 
+import functools
 import typing
 import unittest.mock
 
@@ -26,6 +27,7 @@ import pytest
 
 import risa
 from risa import hooks
+from risa.internal import names
 
 
 @risa.register(name="hooks-poll")
@@ -59,7 +61,7 @@ async def on_a_poll(_pipeline: risa.ExecutionPipeline, ctx: risa.ComponentContex
 async def unresolvable(
     _pipeline: risa.ExecutionPipeline,
     _ctx: risa.ComponentContext,
-    _view: Missing,  # type: ignore[reportUndefinedVariable]  # ruff:ignore[undefined-name]
+    _view: Missing,  # type: ignore[reportUndefinedVariable]  # ty: ignore[unresolved-reference]  # ruff:ignore[undefined-name]
 ) -> None: ...
 
 
@@ -72,7 +74,7 @@ async def needs_a_missing_dependency(
     _pipeline: risa.ExecutionPipeline,
     _ctx: risa.ComponentContext,
     *,
-    _db: Missing,  # type: ignore[reportUndefinedVariable]  # ruff:ignore[undefined-name]
+    _db: Missing,  # type: ignore[reportUndefinedVariable]  # ty: ignore[unresolved-reference]  # ruff:ignore[undefined-name]
 ) -> None: ...
 
 
@@ -80,7 +82,7 @@ async def needs_a_missing_dependency(
 async def broken_annotation(
     _pipeline: risa.ExecutionPipeline,
     _ctx: risa.ComponentContext,
-    _view: "list[",  # type: ignore[reportInvalidTypeForm]  # ruff:ignore[forward-annotation-syntax-error]
+    _view: "list[",  # type: ignore[reportInvalidTypeForm]  # ty: ignore[invalid-syntax-in-forward-annotation]  # ruff:ignore[forward-annotation-syntax-error]
 ) -> None: ...
 
 
@@ -95,7 +97,7 @@ def test_a_hook_whose_third_parameter_is_a_view_takes_that_class() -> None:
 
 def test_a_hook_carries_its_function_step_name_and_flag() -> None:
     assert (anywhere.step, anywhere.name, anywhere.skip_when_failed) == (risa.ExecutionSteps.CHECKS, "anywhere", False)
-    assert anywhere.func.__name__ == "anywhere"
+    assert names.name_of(anywhere.func) == "anywhere"
     assert (with_dependency.name, with_dependency.skip_when_failed) == ("needs-a-database", True)
 
 
@@ -125,6 +127,14 @@ async def test_a_hook_gets_the_view_only_if_it_takes_one() -> None:
     await on_a_poll(pipeline, ctx, Poll(author_id=7))
 
     assert [call.args for call in ctx.respond.await_args_list] == [("False",), ("7",)]
+
+
+@pytest.mark.parametrize(("name", "reported"), [(None, "partial"), ("bound", "bound")])
+def test_a_hook_that_is_no_function_is_refused(name: str | None, reported: str) -> None:
+    with pytest.raises(risa.HookDeclarationError, match="it is a partial, and a hook has to be a function") as exc_info:
+        risa.hook(risa.ExecutionSteps.CHECKS, name=name)(functools.partial(anywhere.func))
+
+    assert exc_info.value.hook_name == reported
 
 
 def test_steps_are_equal_by_name() -> None:

@@ -48,6 +48,7 @@ import msgspec
 from risa import codecs
 from risa import errors
 from risa.internal import constants
+from risa.internal import names
 from risa.internal import wire
 
 if typing.TYPE_CHECKING:
@@ -480,7 +481,7 @@ def _resolve_hints(func: collections.abc.Callable[..., object]) -> dict[str, obj
             " handler parameters must be imported outside TYPE_CHECKING"
         )
         raise errors.HandlerSignatureError(
-            func.__qualname__,
+            names.qualname_of(func),
             _find_unresolvable_parameter(func, missing),
             reason,
         ) from exc
@@ -526,14 +527,14 @@ def resolve_signature(func: collections.abc.Callable[..., object]) -> HandlerSig
         try:
             converter = resolve_converter(hints[param.name])
         except ValueError as exc:
-            raise errors.HandlerSignatureError(func.__qualname__, param.name, str(exc)) from exc
+            raise errors.HandlerSignatureError(names.qualname_of(func), param.name, str(exc)) from exc
 
         if converter is None:
             di_flag = True
             continue
         if di_flag:
             raise errors.HandlerSignatureError(
-                func.__qualname__,
+                names.qualname_of(func),
                 param.name,
                 "is converter-typed but sits after the wire-argument section; "
                 "move it before the first injected parameter, or wrap it in its own type",

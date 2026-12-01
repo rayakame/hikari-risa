@@ -104,14 +104,14 @@ def test_the_interaction_is_read_only() -> None:
     ctx = component_ctx(component_interaction())
 
     with pytest.raises(AttributeError):
-        ctx.interaction = component_interaction()  # type: ignore[reportAttributeAccessIssue]
+        ctx.interaction = component_interaction()  # type: ignore[reportAttributeAccessIssue]  # ty: ignore[invalid-assignment]
 
 
 def test_the_context_holds_no_attributes_beyond_its_slots() -> None:
     ctx = component_ctx(component_interaction())
 
     with pytest.raises(AttributeError):
-        ctx.extra = None  # type: ignore[reportAttributeAccessIssue]
+        ctx.extra = None  # type: ignore[reportAttributeAccessIssue]  # ty: ignore[missing-attribute]
 
 
 async def test_the_first_respond_becomes_the_initial_response() -> None:
