@@ -3556,7 +3556,7 @@ click that reaches it with that error.</p>
             –
           <div class="doc-md-description">
             <p>If <code>step</code> is <code>ExecutionSteps.INVOKE</code>, which runs the handler and no hooks, or if the
-hook is no function, such as a <code>functools.partial</code>.</p>
+hook has no <code>__name__</code>, as a bare <code>functools.partial</code> has none.</p>
           </div>
         </li>
     </ul>
