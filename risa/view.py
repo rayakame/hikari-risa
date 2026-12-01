@@ -266,13 +266,13 @@ def handler(
     Raises
     ------
     TypeError
-        If it decorates something that is no function, such as a `functools.partial`.
+        If it decorates something without a `__name__`, such as a bare `functools.partial`.
     """  # ruff:ignore[docstring-missing-returns]
 
     def decorate(f: collections.abc.Callable[..., collections.abc.Awaitable[None]]) -> HandlerMethod[View, ...]:
         name = names.name_of(f)
         if name is None:
-            msg = f"@risa.handler takes a method of a view, and got a {type(f).__name__}"
+            msg = f"@risa.handler takes a method of a view, and got a {type(f).__name__} without a __name__"
             raise TypeError(msg)
         return HandlerMethod(
             f,

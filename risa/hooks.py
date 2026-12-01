@@ -445,7 +445,7 @@ def hook(step: ExecutionStep, /, *, skip_when_failed: bool = False, name: str | 
     ------
     HookDeclarationError
         If `step` is `ExecutionSteps.INVOKE`, which runs the handler and no hooks, or if the
-        hook is no function, such as a `functools.partial`.
+        hook has no `__name__`, as a bare `functools.partial` has none.
     """
     if step == ExecutionSteps.INVOKE:
         reason = "INVOKE runs the handler and takes no hooks; use PRE_INVOKE or POST_INVOKE"
@@ -454,7 +454,7 @@ def hook(step: ExecutionStep, /, *, skip_when_failed: bool = False, name: str | 
     def decorate(func: collections.abc.Callable[..., collections.abc.Awaitable[None]]) -> ExecutionHook[view_.View]:
         own = names.name_of(func)
         if own is None:
-            reason = f"it is a {type(func).__name__}, and a hook has to be a function"
+            reason = f"it is a {type(func).__name__} without a __name__, and a hook has to be a function"
             raise errors.HookDeclarationError(name or type(func).__name__, reason)
         return ExecutionHook(func, step=step, skip_when_failed=skip_when_failed, name=name or own)
 

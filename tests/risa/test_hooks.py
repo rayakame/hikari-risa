@@ -130,11 +130,17 @@ async def test_a_hook_gets_the_view_only_if_it_takes_one() -> None:
 
 
 @pytest.mark.parametrize(("name", "reported"), [(None, "partial"), ("bound", "bound")])
-def test_a_hook_that_is_no_function_is_refused(name: str | None, reported: str) -> None:
-    with pytest.raises(risa.HookDeclarationError, match="it is a partial, and a hook has to be a function") as exc_info:
+def test_a_hook_without_a_name_of_its_own_is_refused(name: str | None, reported: str) -> None:
+    with pytest.raises(risa.HookDeclarationError, match="it is a partial without a __name__") as exc_info:
         risa.hook(risa.ExecutionSteps.CHECKS, name=name)(functools.partial(anywhere.func))
 
     assert exc_info.value.hook_name == reported
+
+
+def test_a_wrapper_that_carries_the_functions_name_is_a_hook_as_before() -> None:
+    wrapped = functools.update_wrapper(functools.partial(anywhere.func), anywhere.func)
+
+    assert risa.hook(risa.ExecutionSteps.CHECKS)(wrapped).name == "anywhere"
 
 
 def test_steps_are_equal_by_name() -> None:

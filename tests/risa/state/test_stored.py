@@ -311,6 +311,22 @@ async def test_builds_before_any_click_fetch_the_application_id_once() -> None:
     client.fetch_application.assert_awaited_once()
 
 
+async def test_a_build_that_waited_for_another_builds_fetch_takes_what_it_fetched() -> None:
+    client = rest()
+
+    async def fetch() -> unittest.mock.Mock:
+        await asyncio.sleep(0)
+        return unittest.mock.Mock(id=APP_ID)
+
+    client.fetch_application = unittest.mock.AsyncMock(side_effect=fetch)
+    namespace = stored.KeyNamespace(client)
+
+    keys = await asyncio.gather(namespace.for_build("aa"), namespace.for_build("bb"))
+
+    assert keys == [f"risa:{APP_ID}:1:aa", f"risa:{APP_ID}:1:bb"]
+    client.fetch_application.assert_awaited_once()
+
+
 async def test_a_click_teaches_the_namespace_the_application_id() -> None:
     client = rest()
     namespace = stored.KeyNamespace(client)

@@ -270,8 +270,8 @@ def test_load_is_true_unless_the_handler_is_made_with_load_false() -> None:
 
 
 @pytest.mark.parametrize("handler_id", [None, "press"])
-def test_a_handler_made_of_something_that_is_no_function_is_refused(handler_id: str | None) -> None:
-    with pytest.raises(TypeError, match="takes a method of a view, and got a partial"):
+def test_a_handler_made_of_something_without_a_name_is_refused(handler_id: str | None) -> None:
+    with pytest.raises(TypeError, match="takes a method of a view, and got a partial without a __name__"):
         risa.handler(handler_id=handler_id)(functools.partial(Machine.press.func))
 
 
