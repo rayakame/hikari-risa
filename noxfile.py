@@ -33,7 +33,7 @@ if typing.TYPE_CHECKING:
     import collections.abc
 
 
-nox.options.sessions = ["reformat", "ruff", "slotscheck", "pyright", "pytest", "audit", "docs"]
+nox.options.sessions = ["reformat", "ruff", "slotscheck", "pyright", "ty", "pytest", "audit", "docs"]
 nox.options.default_venv_backend = "uv"
 
 
@@ -79,6 +79,14 @@ def pyright(session: nox.Session) -> None:
     sync(session, groups=["pyright", "pytest"], self=True)
 
     session.run("pyright")
+
+
+@nox.session(reuse_venv=True)
+def ty(session: nox.Session) -> None:
+    # The pytest group is required so that `tests/` type-checks too.
+    sync(session, groups=["ty", "pytest"], self=True)
+
+    session.run("ty", "check", *session.posargs)
 
 
 @nox.session(reuse_venv=True)

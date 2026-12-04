@@ -97,7 +97,7 @@ class KeyNamespace:
         if self._application_id is not None:
             return self._application_id
         async with self._fetching:
-            if self._application_id is None:
+            if self._application_id is None:  # ty: ignore[redundant-condition-strict]
                 self._application_id = (await self._rest.fetch_application()).id
             return self._application_id
 

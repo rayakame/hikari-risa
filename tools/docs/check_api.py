@@ -75,6 +75,9 @@ _RISA_ONLY_CONSTRUCTORS: typing.Final[frozenset[str]] = frozenset(
     }
 )
 
+# `bind` is `functools.partial`, and ty checks a partial's arguments only without an annotation over it.
+_UNTYPED_FINALS: typing.Final[frozenset[str]] = frozenset({"risa.binding.bind"})
+
 _BLOCK: typing.Final[re.Pattern[str]] = re.compile(r"^::: ([\w.]+)[ \t]*\n((?:[ \t]+.*\n)*)", re.MULTILINE)
 _NO_MEMBERS: typing.Final[re.Pattern[str]] = re.compile(r"^\s+members:\s*false\s*$", re.MULTILINE)
 _MEMBER_LIST: typing.Final[re.Pattern[str]] = re.compile(r"^\s+members:\s*\n((?:\s+- \w+\s*\n)+)", re.MULTILINE)
@@ -364,7 +367,7 @@ def _entries(
 def _check_attribute(attribute: griffe.Attribute) -> collections.abc.Iterator[str]:
     if attribute.annotation is None:
         yield f"{attribute.path}: no annotation"
-    elif str(attribute.annotation).rpartition(".")[2] == "Final":
+    elif str(attribute.annotation).rpartition(".")[2] == "Final" and attribute.path not in _UNTYPED_FINALS:
         yield f"{attribute.path}: a bare Final names no type"
 
 

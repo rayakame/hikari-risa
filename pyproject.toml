@@ -89,6 +89,12 @@ pyright = [
 ruff = [
     "ruff==0.17.6",
 ]
+ty = [
+    "asyncpg-stubs==0.32.0",
+    "ty==1.0.0",
+    "types-pygments==2.21.0.20261122",
+    {include-group = "lightbulb"},
+]
 slotscheck = [
     "asyncpg~=0.32",
     "redis~=8.0",
@@ -150,6 +156,19 @@ pythonVersion = "3.12"
 typeCheckingMode = "strict"
 
 reportUnnecessaryTypeIgnoreComment = "error"
+
+[tool.ty.src]
+include = ["risa", "tests", "tools", "docs/examples"]
+
+[[tool.ty.overrides]]
+include = ["risa/**"]
+
+[tool.ty.overrides.rules]
+all = "error"
+# These fire on the `Any` of typeshed and on types ty cannot infer yet, such as the result of a partial.
+unsound-assignment = "ignore"
+unsound-return = "ignore"
+unsound-yield = "ignore"
 
 [tool.coverage.run]
 source = ["risa"]

@@ -247,7 +247,7 @@ class PostgresStore(protocol.Store):
         if self._prepared:
             return
         async with self._preparing:
-            if not self._prepared:
+            if not self._prepared:  # ty: ignore[redundant-condition-strict]
                 await self._create()
                 self._prepared = True
 

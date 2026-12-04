@@ -761,7 +761,7 @@ def test_an_ids_diagram_splits_each_id_into_route_state_and_tail(tmp_path: pathl
             parsed.fragment,
         ]
         assert "".join(_text(m) for m in re.findall(r'<span class="risa-id-arg">(.*?)</span>', code)) == parsed.tail
-    assert any(codec.parse_custom_id(_text(code)).tail for code in codes)  # type: ignore[union-attr]
+    assert any(codec.parse_custom_id(_text(code)).tail for code in codes)  # type: ignore[union-attr]  # ty: ignore[missing-union-attribute]
 
 
 def test_an_ids_diagram_titles_a_group_by_its_field_values(tmp_path: pathlib.Path) -> None:

@@ -74,4 +74,4 @@ def test_an_envelope_cannot_be_edited() -> None:
     envelope = serde.Envelope(v=1, n="poll", f="G%t", d=b"p")
 
     with pytest.raises(AttributeError):
-        envelope.v = 2  # type: ignore[misc]
+        envelope.v = 2  # type: ignore[misc]  # ty: ignore[invalid-assignment]

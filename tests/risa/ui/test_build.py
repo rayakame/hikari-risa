@@ -358,4 +358,4 @@ def test_render_builds_each_component_once() -> None:
 
 def test_render_sends_a_view_to_client_build() -> None:
     with pytest.raises(TypeError, match=r"got the view Help.*client\.build"):
-        ui.render(Help())  # type: ignore[reportArgumentType]
+        ui.render(Help())  # type: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]

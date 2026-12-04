@@ -786,7 +786,7 @@ class RestEnabledClient(Client):
 
 
 @typing.overload
-def client_from_app(
+def client_from_app(  # ty: ignore[inconsistent-overload-implementation]
     app: GatewayClientAppT,
     **options: typing.Unpack[_ClientOptions],
 ) -> GatewayEnabledClient: ...

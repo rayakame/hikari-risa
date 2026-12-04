@@ -470,6 +470,25 @@ def test_a_bare_final_is_reported(tmp_path: pathlib.Path) -> None:
     assert _problems(tmp_path, {"risa/extra.py": extra}) == ["risa.extra.register: a bare Final names no type"]
 
 
+def test_bind_alone_may_be_a_bare_final(tmp_path: pathlib.Path) -> None:
+    binding = _extra_with(
+        """
+        import functools
+
+        bind: typing.Final = functools.partial
+        '''Bind.'''
+        other: typing.Final = 3
+        '''Another.'''
+    """,
+        names='bind", "other',
+    ).replace("The extra module.", "The binding module.")
+    page = "# risa.binding\n\n::: risa.binding\n"
+
+    assert _problems(tmp_path, {"risa/binding.py": binding, "docs/api/binding.md": page}) == [
+        "risa.binding.other: a bare Final names no type",
+    ]
+
+
 def test_a_subscripted_final_is_fine(tmp_path: pathlib.Path) -> None:
     extra = _extra_with("""
         register: typing.Final[int] = 3

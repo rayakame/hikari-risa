@@ -158,6 +158,9 @@ Parameters after these are [injected](06-dependency-injection.md), as a handler'
 a function the hook calls, can take `risa.ExecutionPipeline`. A handler can too, but there it is always empty, since the
 handler runs only when nothing has failed.
 
+In a hook without a view parameter, write an injected parameter as `database: Database = risa.INJECTED`. A type checker
+with intersection types, such as ty, reads a third parameter without a default as the view.
+
 ## Steps of your own
 
 Within one step, the client's hooks run before the view's. To audit after every other hook, give the audit a step of its

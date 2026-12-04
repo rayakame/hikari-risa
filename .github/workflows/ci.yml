@@ -69,8 +69,12 @@ jobs:
       - run: uv run --group nox nox -s slotscheck
 
   typecheck:
-    name: typecheck
+    name: typecheck (${{ matrix.checker }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        checker: [pyright, ty]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -81,7 +85,7 @@ jobs:
           enable-cache: true
           python-version: "3.12"
 
-      - run: uv run --group nox nox -s pyright
+      - run: uv run --group nox nox -s ${{ matrix.checker }}
 
   audit:
     name: audit

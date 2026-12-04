@@ -131,7 +131,7 @@ def main() -> None:
     parser.parse_args()
     colour = (
         sys.stdout.isatty()
-        and not os.environ.get("NO_COLOR")
+        and not os.environ.get("NO_COLOR", "")
         and os.environ.get("TERM") != "dumb"
         and _escape_codes_work()
     )

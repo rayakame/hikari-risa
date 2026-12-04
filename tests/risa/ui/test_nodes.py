@@ -398,7 +398,7 @@ def test_an_oversized_payload_overflows_the_custom_id() -> None:
 
 def test_something_that_is_not_a_handler_is_rejected() -> None:
     with pytest.raises(risa.NotAHandlerError) as exc_info:
-        ui.Button("close")  # type: ignore[reportArgumentType]
+        ui.Button("close")  # type: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
     assert exc_info.value.type_name == "str"
 
@@ -445,14 +445,14 @@ def test_nested_partials_flatten_into_one_binding() -> None:
 
 def test_a_partial_of_something_else_is_rejected() -> None:
     with pytest.raises(risa.NotAHandlerError) as exc_info:
-        ui.Button(risa.bind(print))  # type: ignore[reportArgumentType]
+        ui.Button(risa.bind(print))  # type: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
     assert exc_info.value.type_name == "builtin_function_or_method"
 
 
 def test_bad_bound_values_fail_at_the_render_site() -> None:
     with pytest.raises(risa.ArgBindError) as exc_info:
-        ui.Button(risa.bind(WiredPanel().vote, 5))  # type: ignore[reportArgumentType]
+        ui.Button(risa.bind(WiredPanel().vote, 5))  # type: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
     assert exc_info.value.parameter == "option"
     assert "expected a str" in str(exc_info.value)
@@ -812,6 +812,6 @@ def test_a_foreign_handler_on_a_select_is_rejected_with_its_path() -> None:
 
 def test_a_select_rejects_something_that_is_not_a_handler() -> None:
     with pytest.raises(risa.NotAHandlerError) as exc_info:
-        ui.UserSelect("nope")  # type: ignore[reportArgumentType]
+        ui.UserSelect("nope")  # type: ignore[reportArgumentType]  # ty: ignore[invalid-argument-type]
 
     assert exc_info.value.type_name == "str"
