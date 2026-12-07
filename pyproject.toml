@@ -70,7 +70,7 @@ docs = [
     "pygments==2.21.0",
     "radixly~=1.0",
     "redis~=8.0",
-    "zensical==0.1.4",
+    "zensical==0.1.5",
 ]
 nox = [
     "nox[uv]==2026.10.20",
@@ -97,7 +97,7 @@ slotscheck = [
 pytest = [
     {include-group = "images"},
     "asyncpg~=0.32",
-    "coverage==7.17.5",
+    "coverage==7.18.0",
     "fakeredis[lua]==2.41.0",
     "griffe-inherited-docstrings==1.1.4",
     "griffelib==2.4.1",
