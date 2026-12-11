@@ -622,7 +622,7 @@ async def test_respond_to_passes_the_other_arguments_on_and_returns_what_hikari_
     ids=["ephemeral", "flags", "both", "int"],
 )
 async def test_respond_to_adds_ephemeral_to_the_flags_it_is_given(
-    ephemeral: bool,  # ruff:ignore[boolean-type-hint-positional-argument]
+    ephemeral: bool,  # ruff:ignore[boolean-annotated-positional-parameter]
     flags: hikari.UndefinedType | int | hikari.MessageFlag,
     sent: hikari.MessageFlag,
 ) -> None:

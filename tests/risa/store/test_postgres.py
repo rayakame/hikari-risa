@@ -50,12 +50,12 @@ def unopened_pool() -> asyncpg.Pool:
 
 
 async def stored_keys(pool: asyncpg.Pool, table: str) -> set[str]:
-    rows = await pool.fetch(f'SELECT key FROM "{table}"')  # ruff:ignore[hardcoded-sql-expression]
+    rows = await pool.fetch(f'SELECT key FROM "{table}"')  # ruff:ignore[suspicious-sql-string-construction]
     return {row["key"] for row in rows}
 
 
 async def lease_count(pool: asyncpg.Pool, table: str) -> int:
-    return await pool.fetchval(f'SELECT count(*) FROM "{table}_lease"')  # ruff:ignore[hardcoded-sql-expression]
+    return await pool.fetchval(f'SELECT count(*) FROM "{table}_lease"')  # ruff:ignore[suspicious-sql-string-construction]
 
 
 async def test_a_postgres_store_conforms(postgres_pool: asyncpg.Pool, postgres_table: str) -> None:
@@ -149,7 +149,7 @@ async def test_a_lapsed_lease_left_by_a_crashed_process_is_deleted(
     store = postgres.PostgresStore(postgres_pool, table=postgres_table)
     await store.get_versioned(fresh_key())
     await postgres_pool.execute(
-        f"INSERT INTO \"{postgres_table}_lease\" VALUES ($1, 'crashed', now() - interval '1 second')",  # ruff:ignore[hardcoded-sql-expression]
+        f"INSERT INTO \"{postgres_table}_lease\" VALUES ($1, 'crashed', now() - interval '1 second')",  # ruff:ignore[suspicious-sql-string-construction]
         fresh_key(),
     )
 
@@ -229,7 +229,7 @@ async def test_a_crashed_holder_is_taken_over_once_its_lease_lapses(
     key = fresh_key()
     await store.get_versioned(key)
     await postgres_pool.execute(
-        f"INSERT INTO \"{postgres_table}_lease\" VALUES ($1, 'crashed', now() + interval '0.2 second')",  # ruff:ignore[hardcoded-sql-expression]
+        f"INSERT INTO \"{postgres_table}_lease\" VALUES ($1, 'crashed', now() + interval '0.2 second')",  # ruff:ignore[suspicious-sql-string-construction]
         key,
     )
     loop = asyncio.get_running_loop()
