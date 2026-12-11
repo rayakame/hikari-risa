@@ -777,23 +777,23 @@ class Spiky(enum.Enum):
 @risa.register(name="client-wired")
 class WiredClicker(risa.View):
     @risa.handler
-    async def vote(self, _ctx: risa.ComponentContext, option: str, count: int = 7) -> None:  # ruff:ignore[no-self-use]
+    async def vote(self, _ctx: risa.ComponentContext, option: str, count: int = 7) -> None:  # ruff:ignore[unused-self]
         WIRE_CALLS.append((option, count))
 
     @risa.handler
-    async def survey(self, _ctx: risa.ComponentContext, agreed: bool, amount: int, label: str) -> None:  # ruff:ignore[boolean-type-hint-positional-argument, no-self-use]
+    async def survey(self, _ctx: risa.ComponentContext, agreed: bool, amount: int, label: str) -> None:  # ruff:ignore[boolean-annotated-positional-parameter, unused-self]
         WIRE_CALLS.append((agreed, amount, label))
 
     @risa.handler
-    async def aim(self, _ctx: risa.ComponentContext, user: hikari.Snowflake) -> None:  # ruff:ignore[no-self-use]
+    async def aim(self, _ctx: risa.ComponentContext, user: hikari.Snowflake) -> None:  # ruff:ignore[unused-self]
         WIRE_CALLS.append((user,))
 
     @risa.handler
-    async def pick(self, _ctx: risa.ComponentContext, weather: Weather) -> None:  # ruff:ignore[no-self-use]
+    async def pick(self, _ctx: risa.ComponentContext, weather: Weather) -> None:  # ruff:ignore[unused-self]
         WIRE_CALLS.append((weather,))
 
     @risa.handler
-    async def prickly(self, _ctx: risa.ComponentContext, spike: Spiky) -> None:  # ruff:ignore[no-self-use]
+    async def prickly(self, _ctx: risa.ComponentContext, spike: Spiky) -> None:  # ruff:ignore[unused-self]
         WIRE_CALLS.append((spike,))
 
 
@@ -1030,19 +1030,19 @@ def peek_context(ctx: risa.ComponentContext = risa.INJECTED) -> risa.ComponentCo
 @risa.register(name="client-di-wired")
 class DiWired(risa.View):
     @risa.handler
-    async def fetch(self, _ctx: risa.ComponentContext, option: int, db: Database) -> None:  # ruff:ignore[no-self-use]
+    async def fetch(self, _ctx: risa.ComponentContext, option: int, db: Database) -> None:  # ruff:ignore[unused-self]
         DI_CALLS.append((option, db))
 
     @risa.handler
-    async def marked(self, _ctx: risa.ComponentContext, option: int, db: Database = risa.INJECTED) -> None:  # ruff:ignore[no-self-use]
+    async def marked(self, _ctx: risa.ComponentContext, option: int, db: Database = risa.INJECTED) -> None:  # ruff:ignore[unused-self]
         DI_CALLS.append((option, db))
 
     @risa.handler
-    async def probe(self, _ctx: risa.ComponentContext) -> None:  # ruff:ignore[no-self-use]
+    async def probe(self, _ctx: risa.ComponentContext) -> None:  # ruff:ignore[unused-self]
         DI_CALLS.append((await peek_context(),))
 
     @risa.handler
-    async def whoami(self, _ctx: risa.ComponentContext, client: risa.Client) -> None:  # ruff:ignore[no-self-use]
+    async def whoami(self, _ctx: risa.ComponentContext, client: risa.Client) -> None:  # ruff:ignore[unused-self]
         DI_CALLS.append((client,))
 
 
@@ -1098,15 +1098,15 @@ def wallet_torn_down(_wallet: Wallet) -> None:
 
 @risa.register(name="client-di-per-click")
 class DiPerClick(risa.View):
-    async def load(self, wallet: Wallet = risa.INJECTED) -> None:  # ruff:ignore[no-self-use]
+    async def load(self, wallet: Wallet = risa.INJECTED) -> None:  # ruff:ignore[unused-self]
         DI_CALLS.append((wallet,))
 
     @risa.handler
-    async def spend(self, _ctx: risa.ComponentContext, wallet: Wallet) -> None:  # ruff:ignore[no-self-use]
+    async def spend(self, _ctx: risa.ComponentContext, wallet: Wallet) -> None:  # ruff:ignore[unused-self]
         DI_CALLS.append((wallet,))
 
     @risa.handler
-    async def explode(self, _ctx: risa.ComponentContext, wallet: Wallet) -> None:  # ruff:ignore[no-self-use]
+    async def explode(self, _ctx: risa.ComponentContext, wallet: Wallet) -> None:  # ruff:ignore[unused-self]
         DI_CALLS.append((wallet,))
         raise RuntimeError
 
@@ -1251,7 +1251,7 @@ class Repaint(risa.View):
         await ctx.rerender()
 
     @risa.handler
-    async def broken(self, ctx: risa.ComponentContext) -> None:  # ruff:ignore[no-self-use]
+    async def broken(self, ctx: risa.ComponentContext) -> None:  # ruff:ignore[unused-self]
         await ctx.edit(ui.Row(ui.Button(Sluggish().quick)))
 
 
@@ -1723,19 +1723,19 @@ HOOKED_CALLS: list[str] = []
 @risa.register(name="client-hooked")
 class Hooked(risa.View):
     @risa.handler
-    async def pick(self, _ctx: risa.ComponentContext, weather: Weather) -> None:  # ruff:ignore[no-self-use]
+    async def pick(self, _ctx: risa.ComponentContext, weather: Weather) -> None:  # ruff:ignore[unused-self]
         HOOKED_CALLS.append(weather.name)
 
     @risa.handler
-    async def count(self, _ctx: risa.ComponentContext, amount: int) -> None:  # ruff:ignore[no-self-use]
+    async def count(self, _ctx: risa.ComponentContext, amount: int) -> None:  # ruff:ignore[unused-self]
         HOOKED_CALLS.append(str(amount))
 
     @risa.handler
-    async def pair(self, _ctx: risa.ComponentContext, first: int, second: int) -> None:  # ruff:ignore[no-self-use]
+    async def pair(self, _ctx: risa.ComponentContext, first: int, second: int) -> None:  # ruff:ignore[unused-self]
         HOOKED_CALLS.append(f"{first} {second}")
 
     @risa.handler
-    async def mixed(self, _ctx: risa.ComponentContext, weather: Weather, amount: int) -> None:  # ruff:ignore[no-self-use]
+    async def mixed(self, _ctx: risa.ComponentContext, weather: Weather, amount: int) -> None:  # ruff:ignore[unused-self]
         HOOKED_CALLS.append(f"{weather.name} {amount}")
 
     @classmethod
@@ -1838,7 +1838,7 @@ class Counted(risa.View):
 
 @risa.register(name="client-paid")
 class ClientReceipt(risa.View):
-    def render(self) -> ui.Layout:  # ruff:ignore[no-self-use]
+    def render(self) -> ui.Layout:  # ruff:ignore[unused-self]
         return ui.TextDisplay("Paid.")
 
 
@@ -1856,7 +1856,7 @@ async def test_building_a_view_this_client_does_not_answer_warns_once(caplog: py
 
 @pytest.mark.parametrize("use_global", [False, True])
 async def test_a_view_this_client_answers_builds_without_a_warning(
-    use_global: bool,  # ruff:ignore[boolean-type-hint-positional-argument]
+    use_global: bool,  # ruff:ignore[boolean-annotated-positional-parameter]
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     built = risa.client_from_app(gateway_app(), use_global=use_global)
@@ -2134,7 +2134,7 @@ class Tally(risa.View):
         raise RuntimeError(msg)
 
     @risa.handler
-    async def keep(self, ctx: risa.ComponentContext) -> None:  # ruff:ignore[no-self-use]
+    async def keep(self, ctx: risa.ComponentContext) -> None:  # ruff:ignore[unused-self]
         KEPT.append(ctx)
 
 
@@ -2151,7 +2151,7 @@ class Unloadable(risa.View):
         raise RuntimeError(msg)
 
     @risa.handler
-    async def press(self, _ctx: risa.ComponentContext) -> None:  # ruff:ignore[no-self-use]
+    async def press(self, _ctx: risa.ComponentContext) -> None:  # ruff:ignore[unused-self]
         STATE_CALLS.append("press")
 
 
@@ -2220,7 +2220,7 @@ class Diary(risa.View):
         return ui.Row(ui.Button(self.read))
 
     @risa.handler
-    async def read(self, _ctx: risa.ComponentContext) -> None:  # ruff:ignore[no-self-use]
+    async def read(self, _ctx: risa.ComponentContext) -> None:  # ruff:ignore[unused-self]
         STATE_CALLS.append("read")
 
 
@@ -2792,16 +2792,16 @@ class Replacing(risa.View):
         )
 
     @risa.handler
-    async def plain(self, ctx: risa.ComponentContext) -> None:  # ruff:ignore[no-self-use]
+    async def plain(self, ctx: risa.ComponentContext) -> None:  # ruff:ignore[unused-self]
         await ctx.replace(Replacement(total=1))
 
     @risa.handler
-    async def after_thinking(self, ctx: risa.ComponentContext) -> None:  # ruff:ignore[no-self-use]
+    async def after_thinking(self, ctx: risa.ComponentContext) -> None:  # ruff:ignore[unused-self]
         await ctx.defer(thinking=True)
         await ctx.replace(Replacement(total=2))
 
     @risa.handler
-    async def after_respond(self, ctx: risa.ComponentContext) -> None:  # ruff:ignore[no-self-use]
+    async def after_respond(self, ctx: risa.ComponentContext) -> None:  # ruff:ignore[unused-self]
         await ctx.respond("hi")
         await ctx.replace(Replacement(total=3))
 
@@ -2811,7 +2811,7 @@ class Replacing(risa.View):
         await ctx.replace(Replacement(total=4))
 
     @risa.handler
-    async def then_rerenders(self, ctx: risa.ComponentContext) -> None:  # ruff:ignore[no-self-use]
+    async def then_rerenders(self, ctx: risa.ComponentContext) -> None:  # ruff:ignore[unused-self]
         await ctx.replace(Replacement(total=5))
         with pytest.raises(risa.NoViewError):
             await ctx.rerender()
@@ -2911,11 +2911,11 @@ class Again(risa.View):
         await ctx.rerender()
 
     @risa.handler
-    async def reset(self, ctx: risa.ComponentContext) -> None:  # ruff:ignore[no-self-use]
+    async def reset(self, ctx: risa.ComponentContext) -> None:  # ruff:ignore[unused-self]
         await ctx.replace(Again(count=50))
 
     @risa.handler
-    async def away(self, ctx: risa.ComponentContext) -> None:  # ruff:ignore[no-self-use]
+    async def away(self, ctx: risa.ComponentContext) -> None:  # ruff:ignore[unused-self]
         await ctx.replace(Away())
 
     @risa.handler
@@ -2929,18 +2929,18 @@ class Away(risa.View):
         return ui.Row(ui.Button(self.back), ui.Button(self.then_rerender), ui.Button(self.then_edit))
 
     @risa.handler
-    async def back(self, ctx: risa.ComponentContext) -> None:  # ruff:ignore[no-self-use]
+    async def back(self, ctx: risa.ComponentContext) -> None:  # ruff:ignore[unused-self]
         await ctx.replace(Again(count=100))
 
     @risa.handler
-    async def then_rerender(self, ctx: risa.ComponentContext) -> None:  # ruff:ignore[no-self-use]
+    async def then_rerender(self, ctx: risa.ComponentContext) -> None:  # ruff:ignore[unused-self]
         await ctx.replace(Again())
         with pytest.raises(risa.NoViewError):
             await ctx.rerender()
         AGAIN_SEEN.append("rerender refused")
 
     @risa.handler
-    async def then_edit(self, ctx: risa.ComponentContext) -> None:  # ruff:ignore[no-self-use]
+    async def then_edit(self, ctx: risa.ComponentContext) -> None:  # ruff:ignore[unused-self]
         await ctx.replace(Again())
         with pytest.raises(risa.NoViewError):
             await ctx.edit(ui.TextDisplay("Closed."))
@@ -3008,7 +3008,7 @@ class Erroring(risa.View):
         raise RuntimeError(msg)
 
     @risa.handler
-    async def answer_then_boom(self, ctx: risa.ComponentContext) -> None:  # ruff:ignore[no-self-use]
+    async def answer_then_boom(self, ctx: risa.ComponentContext) -> None:  # ruff:ignore[unused-self]
         await ctx.respond("first")
         msg = "late"
         raise RuntimeError(msg)
@@ -3018,7 +3018,7 @@ class Erroring(risa.View):
 class FaultyLoad(risa.View):
     count: int = 0
 
-    async def load(self) -> None:  # ruff:ignore[no-self-use]
+    async def load(self) -> None:  # ruff:ignore[unused-self]
         msg = "load"
         raise RuntimeError(msg)
 
@@ -3026,7 +3026,7 @@ class FaultyLoad(risa.View):
         return ui.Row(ui.Button(self.go))
 
     @risa.handler
-    async def go(self, _ctx: risa.ComponentContext) -> None:  # ruff:ignore[no-self-use]
+    async def go(self, _ctx: risa.ComponentContext) -> None:  # ruff:ignore[unused-self]
         FAILURES.append("handler ran")
 
 
@@ -3374,7 +3374,7 @@ async def test_an_error_handler_shares_the_dependencies_of_the_failed_handler() 
             return ui.Row(ui.Button(self.go))
 
         @risa.handler
-        async def go(self, _ctx: risa.ComponentContext, per_click: PerClick) -> None:  # ruff:ignore[no-self-use]
+        async def go(self, _ctx: risa.ComponentContext, per_click: PerClick) -> None:  # ruff:ignore[unused-self]
             FAILURES.append(str(id(per_click)))
             msg = "boom"
             raise RuntimeError(msg)
@@ -3404,7 +3404,7 @@ async def test_a_component_written_in_a_codec_that_is_not_installed_reaches_the_
             return ui.Row(ui.Button(risa.bind(self.pick, 3)))
 
         @risa.handler
-        async def pick(self, _ctx: risa.ComponentContext, amount: int) -> None:  # ruff:ignore[no-self-use]
+        async def pick(self, _ctx: risa.ComponentContext, amount: int) -> None:  # ruff:ignore[unused-self]
             FAILURES.append(str(amount))
 
     interaction = interaction_on(DenseArgs(), DenseArgs().render())
@@ -3895,13 +3895,13 @@ class Stepped(risa.View):
         self.count += 1
 
     @risa.handler
-    async def fail(self, _ctx: risa.ComponentContext) -> None:  # ruff:ignore[no-self-use]
+    async def fail(self, _ctx: risa.ComponentContext) -> None:  # ruff:ignore[unused-self]
         HOOKED.append("handler")
         msg = "handler"
         raise RuntimeError(msg)
 
     @risa.handler
-    async def inspect(  # ruff:ignore[no-self-use]
+    async def inspect(  # ruff:ignore[unused-self]
         self,
         _ctx: risa.ComponentContext,
         pipeline: risa.ExecutionPipeline,
@@ -3931,7 +3931,7 @@ class HookedStore(risa.View):
         return ui.Row(ui.Button(self.add))
 
     @risa.handler(hooks=[recorder(risa.ExecutionSteps.CHECKS, "handler check")])
-    async def add(self, _ctx: risa.ComponentContext) -> None:  # ruff:ignore[no-self-use]
+    async def add(self, _ctx: risa.ComponentContext) -> None:  # ruff:ignore[unused-self]
         HOOKED.append("handler")
 
     @classmethod
@@ -3977,7 +3977,7 @@ class Shared(risa.View):
         return ui.Row(ui.Button(self.go))
 
     @risa.handler
-    async def go(self, _ctx: risa.ComponentContext, per_click: PerClick) -> None:  # ruff:ignore[no-self-use]
+    async def go(self, _ctx: risa.ComponentContext, per_click: PerClick) -> None:  # ruff:ignore[unused-self]
         HOOKED.append(str(id(per_click)))
 
 
@@ -4563,7 +4563,7 @@ class Ticker(risa.View):
         self.price = 42
 
     @risa.handler
-    async def refresh(self, ctx: risa.ComponentContext) -> None:  # ruff:ignore[no-self-use]
+    async def refresh(self, ctx: risa.ComponentContext) -> None:  # ruff:ignore[unused-self]
         await ctx.rerender()
 
 
@@ -4575,7 +4575,7 @@ class Farewell(risa.View):
         return ui.Row(ui.Button(self.leave, label=str(self.visits)))
 
     @risa.handler
-    async def leave(self, ctx: risa.ComponentContext) -> None:  # ruff:ignore[no-self-use]
+    async def leave(self, ctx: risa.ComponentContext) -> None:  # ruff:ignore[unused-self]
         ENTERED.event.set()
         await RELEASE.event.wait()
         await ctx.edit(ui.TextDisplay("goodbye"))
@@ -4589,7 +4589,7 @@ class Adieu(risa.View):
         return ui.Row(ui.Button(self.leave, label=str(self.visits)))
 
     @risa.handler
-    async def leave(self, ctx: risa.ComponentContext) -> None:  # ruff:ignore[no-self-use]
+    async def leave(self, ctx: risa.ComponentContext) -> None:  # ruff:ignore[unused-self]
         ENTERED.event.set()
         await RELEASE.event.wait()
         await ctx.edit(ui.TextDisplay("goodbye"))
@@ -4603,7 +4603,7 @@ class Logbook(risa.View):
         return ui.Row(ui.Button(self.restart, label=str(len(self.lines))))
 
     @risa.handler
-    async def restart(self, ctx: risa.ComponentContext) -> None:  # ruff:ignore[no-self-use]
+    async def restart(self, ctx: risa.ComponentContext) -> None:  # ruff:ignore[unused-self]
         ENTERED.event.set()
         await RELEASE.event.wait()
         await ctx.replace(Logbook(lines=["new"]))
@@ -4651,7 +4651,7 @@ class Reentrant(risa.View):
         return ui.Row(ui.Button(self.again))
 
     @risa.handler
-    async def again(self, ctx: risa.ComponentContext, client: risa.Client) -> None:  # ruff:ignore[no-self-use]
+    async def again(self, ctx: risa.ComponentContext, client: risa.Client) -> None:  # ruff:ignore[unused-self]
         try:
             await client.rerender(CHANNEL, ctx.message.id, Reentrant)
         except risa.LockTimeoutError as error:
