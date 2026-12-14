@@ -300,7 +300,7 @@ async def _isolated(store: protocol.Store, check: _Check, key: str) -> str | Non
         async with limit:
             if (problem := await check(store, key)) is not None:
                 problems.append(problem)
-    except Exception as exc:  # ruff:ignore[blind-except]
+    except Exception as exc:  # ruff:ignore[catch-exception-or-base-exception]
         problems.append(_explained(exc, limit))
     finally:
         cleanup = asyncio.timeout(_CHECK_DEADLINE)
@@ -308,7 +308,7 @@ async def _isolated(store: protocol.Store, check: _Check, key: str) -> str | Non
             async with cleanup:
                 await store.delete(key)
                 await store.delete(_other(key))
-        except Exception as exc:  # ruff:ignore[blind-except]
+        except Exception as exc:  # ruff:ignore[catch-exception-or-base-exception]
             problems.append(f"cleaning up {_explained(exc, cleanup)}")
     return "; ".join(problems) or None
 

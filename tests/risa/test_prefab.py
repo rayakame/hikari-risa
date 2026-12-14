@@ -61,15 +61,15 @@ class Panel(risa.View):
     async def press(self, _ctx: risa.ComponentContext) -> None: ...
 
     @risa.handler
-    async def hold(self, _ctx: risa.ComponentContext) -> None:  # ruff:ignore[no-self-use]
+    async def hold(self, _ctx: risa.ComponentContext) -> None:  # ruff:ignore[unused-self]
         await Gate.event.wait()
 
     @risa.handler
-    async def fail(self, _ctx: risa.ComponentContext) -> None:  # ruff:ignore[no-self-use]
+    async def fail(self, _ctx: risa.ComponentContext) -> None:  # ruff:ignore[unused-self]
         raise RuntimeError
 
     @risa.handler
-    async def claim(self, _ctx: risa.ComponentContext, cooldown: risa.prefab.Cooldown = risa.INJECTED) -> None:  # ruff:ignore[no-self-use]
+    async def claim(self, _ctx: risa.ComponentContext, cooldown: risa.prefab.Cooldown = risa.INJECTED) -> None:  # ruff:ignore[unused-self]
         for action in ACTIONS:
             await getattr(cooldown, action)()
 
@@ -413,7 +413,7 @@ async def test_a_sliding_window_frees_a_use_when_its_oldest_click_leaves(clock: 
 async def test_a_bucket_counts_clicks_together_that_share_it(
     bucket: typing.Literal["global", "user", "channel", "guild", "message"],
     second: dict[str, typing.Any],
-    shared: bool,  # ruff:ignore[boolean-type-hint-positional-argument]
+    shared: bool,  # ruff:ignore[boolean-annotated-positional-parameter]
     clock: Clock,
 ) -> None:
     del clock

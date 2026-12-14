@@ -261,7 +261,7 @@ def handler(
         Whether the view's `load` runs before the handler. With `False` the handler gets the
         props at their defaults, and so does a rerender in that click, which suits a handler
         that needs none of them or fills them itself.
-    """  # ruff:ignore[docstring-missing-returns]
+    """  # ruff:ignore[missing-docstring-returns-section]
 
     def decorate(f: collections.abc.Callable[..., collections.abc.Awaitable[None]]) -> HandlerMethod[View, ...]:
         return HandlerMethod(

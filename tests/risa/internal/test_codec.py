@@ -406,9 +406,9 @@ class SnowflakeValues(enum.Enum):
 class Handlers:
     async def zero(self, ctx: object) -> None: ...
 
-    async def scalars(self, ctx: object, count: int, label: str, flag: bool, role: hikari.Snowflake) -> None: ...  # ruff:ignore[boolean-type-hint-positional-argument]
+    async def scalars(self, ctx: object, count: int, label: str, flag: bool, role: hikari.Snowflake) -> None: ...  # ruff:ignore[boolean-annotated-positional-parameter]
 
-    async def trailing_default(self, ctx: object, role: hikari.Snowflake, add: bool = True) -> None: ...  # ruff:ignore[boolean-type-hint-positional-argument, boolean-default-value-positional-argument]
+    async def trailing_default(self, ctx: object, role: hikari.Snowflake, add: bool = True) -> None: ...  # ruff:ignore[boolean-annotated-positional-parameter, boolean-positional-parameter-default]
 
     async def enums(self, ctx: object, color: Color, mode: Mode) -> None: ...
 

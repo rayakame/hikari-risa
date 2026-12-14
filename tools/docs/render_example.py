@@ -135,7 +135,7 @@ def main(argv: collections.abc.Sequence[str]) -> int:
     try:
         with contextlib.redirect_stdout(sys.stderr):
             rendered = asyncio.run(_render_all(example, previews, current))
-    except Exception:  # ruff:ignore[blind-except]
+    except Exception:  # ruff:ignore[catch-exception-or-base-exception]
         traceback.print_exc()
         sys.stdout.write(json.dumps({"failed": current[-1] if current else None}))
         return 1

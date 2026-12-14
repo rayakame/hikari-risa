@@ -181,7 +181,7 @@ class Client(abc.ABC):
         "_use_global",
     )
 
-    def __init__(  # ruff:ignore[too-many-arguments]
+    def __init__(  # ruff:ignore[too-many-parameters]
         self,
         rest: hikari.api.RESTClient,
         *,
@@ -759,7 +759,7 @@ class RestEnabledClient(Client):
         try:
             await asyncio.wait_for(gate.acknowledged.wait(), timeout=constants.INTERACTION_WINDOW)
         except TimeoutError:
-            _LOGGER.error(  # ruff:ignore[error-instead-of-exception]
+            _LOGGER.error(  # ruff:ignore[logging-error-instead-of-exception]
                 "interaction %s received no initial response within %.1fs on the REST transport; the"
                 " interaction is lost - respond, defer, or enable auto_defer. The handler was not"
                 " cancelled and continues in the background.",

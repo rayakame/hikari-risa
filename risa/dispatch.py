@@ -160,7 +160,7 @@ class Dispatcher:
         "_rest",
     )
 
-    def __init__(  # ruff:ignore[too-many-arguments]
+    def __init__(  # ruff:ignore[too-many-parameters]
         self,
         rest: hikari.api.RESTClient,
         di: linkd.DependencyInjectionManager,
@@ -438,7 +438,7 @@ async def _guard(
     """
     try:
         await call()
-    except Exception as exc:  # ruff:ignore[blind-except]
+    except Exception as exc:  # ruff:ignore[catch-exception-or-base-exception]
         _fail(click, hooks_.Failure(exc, stage, hook))
         return False
     return True
@@ -448,7 +448,7 @@ async def _reach(click: _Click, session: backend.StateSession) -> backend.Restor
     try:
         await session.open()
         return await session.restore()
-    except Exception as exc:  # ruff:ignore[blind-except]
+    except Exception as exc:  # ruff:ignore[catch-exception-or-base-exception]
         _fail(click, hooks_.Failure(exc, hooks_.FailureStage.STATE))
         return None
 

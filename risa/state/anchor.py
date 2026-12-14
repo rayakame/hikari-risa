@@ -213,7 +213,7 @@ class TakenOverAnchor(msgspec.Struct, frozen=True):
         """Return the key of the record a message's view `cookie` keeps, led by a `t` no `StoreAnchor` token has."""
         return "t" + hashlib.blake2b(f"{message_id}:{cookie}".encode(), digest_size=KEY_BYTES).hexdigest()
 
-    def pack(self) -> bytes:  # ruff:ignore[no-self-use]
+    def pack(self) -> bytes:  # ruff:ignore[unused-self]
         """Write the anchor out."""
         return PLACEMENT_TAKEN_OVER
 

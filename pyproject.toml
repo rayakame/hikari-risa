@@ -70,7 +70,7 @@ docs = [
     "pygments==2.21.0",
     "radixly~=1.0",
     "redis~=8.0",
-    "zensical==0.1.5",
+    "zensical==0.1.6",
 ]
 nox = [
     "nox[uv]==2026.10.20",
@@ -87,7 +87,7 @@ pyright = [
     {include-group = "lightbulb"},
 ]
 ruff = [
-    "ruff==0.17.6",
+    "ruff==0.17.7",
 ]
 slotscheck = [
     "asyncpg~=0.32",

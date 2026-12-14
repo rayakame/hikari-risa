@@ -130,7 +130,7 @@ class Response:
         else:
             await self._rest.delete_interaction_response(self._interaction.application_id, self._interaction.token)
 
-    async def edit(  # ruff:ignore[too-many-arguments]
+    async def edit(  # ruff:ignore[too-many-parameters]
         self,
         content: hikari.UndefinedNoneOr[str] = hikari.UNDEFINED,
         *,
@@ -328,7 +328,7 @@ class Context[T: hikari.ComponentInteraction | hikari.ModalInteraction]:
             )
             self._record_initial(_InitialResponse.DEFERRED_THINKING if thinking else _InitialResponse.DEFERRED_UPDATE)
 
-    async def respond(  # ruff:ignore[too-many-arguments]
+    async def respond(  # ruff:ignore[too-many-parameters]
         self,
         content: hikari.UndefinedOr[str] = hikari.UNDEFINED,
         *,
