@@ -87,7 +87,7 @@ pyright = [
     {include-group = "lightbulb"},
 ]
 ruff = [
-    "ruff==0.17.7",
+    "ruff==0.17.8",
 ]
 slotscheck = [
     "asyncpg~=0.32",
