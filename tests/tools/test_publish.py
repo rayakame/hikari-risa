@@ -20,6 +20,8 @@
 from __future__ import annotations
 
 import json
+import logging
+import shutil
 import sys
 import typing
 
@@ -39,8 +41,26 @@ def _site(tmp_path: pathlib.Path, marker: str) -> pathlib.Path:
     return site
 
 
+_NOINDEX = '<meta name="robots" content="noindex">'
+
+
 def _versions(target: pathlib.Path) -> list[dict[str, object]]:
     return json.loads((target / "versions.json").read_text())
+
+
+def _built_site(tmp_path: pathlib.Path, address: str) -> pathlib.Path:
+    site = tmp_path / "built"
+    if site.exists():
+        shutil.rmtree(site)
+    (site / "guide").mkdir(parents=True)
+    (site / "index.html").write_text(
+        f'<head><link rel="canonical" href="{address}"><meta property="og:url" content="{address}">\n</head>'
+    )
+    (site / "guide" / "index.html").write_text(f'<head><link rel="canonical" href="{address}guide/">\n</head>')
+    (site / "sitemap.xml").write_text(
+        f"<urlset><url><loc>{address}</loc></url><url><loc>{address}guide/</loc></url></urlset>"
+    )
+    return site
 
 
 def test_main_goes_to_its_own_folder_and_the_root_points_at_it_before_any_release(tmp_path: pathlib.Path) -> None:
@@ -115,6 +135,148 @@ def test_a_release_becomes_stable_and_the_root_points_at_stable(tmp_path: pathli
     assert (target / "stable" / "index.html").read_text() == "r"
     assert 'content="0; url=stable/"' in (target / "index.html").read_text()
     assert _versions(target) == [{"version": "0.2.1", "title": "0.2.1", "aliases": ["stable"]}]
+
+
+def test_stable_names_itself_where_the_release_names_its_own_folder(tmp_path: pathlib.Path) -> None:
+    target = tmp_path / "pages"
+    target.mkdir()
+
+    publish.publish(_built_site(tmp_path, "https://docs.example/1.2.0/"), target, version="v1.2.0")
+
+    stable = target / "stable"
+    assert stable.joinpath("index.html").read_text() == (
+        '<head><link rel="canonical" href="https://docs.example/stable/">'
+        '<meta property="og:url" content="https://docs.example/stable/">\n</head>'
+    )
+    assert 'href="https://docs.example/stable/guide/"' in stable.joinpath("guide", "index.html").read_text()
+    assert stable.joinpath("sitemap.xml").read_text() == (
+        "<urlset><url><loc>https://docs.example/stable/</loc></url>"
+        "<url><loc>https://docs.example/stable/guide/</loc></url></urlset>"
+    )
+    assert 'href="https://docs.example/1.2.0/"' in (target / "1.2.0" / "index.html").read_text()
+    assert "https://docs.example/1.2.0/guide/" in (target / "1.2.0" / "sitemap.xml").read_text()
+
+
+def test_the_root_carries_the_address_of_stable_in_its_link_preview(tmp_path: pathlib.Path) -> None:
+    target = tmp_path / "pages"
+    target.mkdir()
+
+    publish.publish(_built_site(tmp_path, "https://docs.example/1.2.0/"), target, version="v1.2.0")
+
+    assert '<meta property="og:url" content="https://docs.example/stable/">' in (target / "index.html").read_text()
+
+
+def test_publishing_main_corrects_a_stable_that_names_its_release(tmp_path: pathlib.Path) -> None:
+    target = tmp_path / "pages"
+    release = _built_site(tmp_path, "https://docs.example/1.2.0/")
+    shutil.copytree(release, target / "1.2.0")
+    shutil.copytree(release, target / "stable")
+
+    publish.publish(_built_site(tmp_path, "https://docs.example/main/"), target, version="main")
+
+    assert 'href="https://docs.example/stable/"' in (target / "stable" / "index.html").read_text()
+    assert "https://docs.example/1.2.0/" not in (target / "stable" / "sitemap.xml").read_text()
+    assert 'href="https://docs.example/main/"' in (target / "main" / "index.html").read_text()
+
+
+def test_robots_names_the_sitemap_of_stable_and_shuts_nobody_out(tmp_path: pathlib.Path) -> None:
+    target = tmp_path / "pages"
+    target.mkdir()
+
+    publish.publish(_built_site(tmp_path, "https://docs.example/1.2.0/"), target, version="v1.2.0")
+
+    assert (target / "robots.txt").read_text() == (
+        "User-agent: *\nAllow: /\nSitemap: https://docs.example/stable/sitemap.xml\n"
+    )
+
+
+def test_only_the_release_folders_ask_not_to_be_indexed(tmp_path: pathlib.Path) -> None:
+    target = tmp_path / "pages"
+    target.mkdir()
+    publish.publish(_built_site(tmp_path, "https://docs.example/1.1.0/"), target, version="v1.1.0")
+    publish.publish(_built_site(tmp_path, "https://docs.example/main/"), target, version="main")
+
+    publish.publish(_built_site(tmp_path, "https://docs.example/1.2.0/"), target, version="v1.2.0")
+
+    for folder in ("1.1.0", "1.2.0"):
+        for page in ("index.html", "guide/index.html"):
+            assert (target / folder / page).read_text().count(f"{_NOINDEX}\n</head>") == 1
+    for folder in ("stable", "main"):
+        for page in ("index.html", "guide/index.html"):
+            assert _NOINDEX not in (target / folder / page).read_text()
+
+
+def test_an_older_patch_published_later_leaves_stable_and_robots_as_they_were(
+    tmp_path: pathlib.Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    target = tmp_path / "pages"
+    target.mkdir()
+    publish.publish(_built_site(tmp_path, "https://docs.example/1.2.0/"), target, version="v1.2.0")
+    stable = {path: path.read_bytes() for path in (target / "stable").rglob("*") if path.is_file()}
+    robots = (target / "robots.txt").read_text()
+
+    with caplog.at_level(logging.WARNING, logger="tools.docs.publish"):
+        publish.publish(_built_site(tmp_path, "https://docs.example/1.1.1/"), target, version="v1.1.1")
+
+    assert {path: path.read_bytes() for path in (target / "stable").rglob("*") if path.is_file()} == stable
+    assert (target / "robots.txt").read_text() == robots
+    assert _NOINDEX in (target / "1.1.1" / "index.html").read_text()
+    assert caplog.records == []
+
+
+def test_a_correction_of_stable_that_failed_is_taken_up_by_the_next_publish(tmp_path: pathlib.Path) -> None:
+    target = tmp_path / "pages"
+    release = _built_site(tmp_path, "https://docs.example/1.2.0/")
+    shutil.copytree(release, target / "1.2.0")
+    shutil.copytree(release, target / "stable")
+    guide = target / "stable" / "guide" / "index.html"
+    readable = guide.read_bytes()
+    guide.write_bytes(b"\xff")
+    with pytest.raises(UnicodeDecodeError):
+        publish.publish(_built_site(tmp_path, "https://docs.example/main/"), target, version="main")
+    guide.write_bytes(readable)
+
+    publish.publish(_built_site(tmp_path, "https://docs.example/main/"), target, version="main")
+
+    assert 'href="https://docs.example/stable/guide/"' in guide.read_text()
+    assert 'href="https://docs.example/stable/"' in (target / "stable" / "index.html").read_text()
+
+
+def test_before_the_first_release_there_is_no_robots_and_nothing_to_warn_about(
+    tmp_path: pathlib.Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    target = tmp_path / "pages"
+    target.mkdir()
+
+    with caplog.at_level(logging.WARNING, logger="tools.docs.publish"):
+        publish.publish(_built_site(tmp_path, "https://docs.example/main/"), target, version="main")
+
+    assert not (target / "robots.txt").exists()
+    assert caplog.records == []
+
+
+@pytest.mark.parametrize(
+    "landing",
+    ["no head at all", '<link rel="canonical" href="https://docs.example/">'],
+    ids=["no canonical link", "built for no version"],
+)
+def test_a_stable_whose_address_cannot_be_read_gets_a_warning_and_no_robots(
+    tmp_path: pathlib.Path, caplog: pytest.LogCaptureFixture, landing: str
+) -> None:
+    target = tmp_path / "pages"
+    target.mkdir()
+    site = _site(tmp_path, "r")
+    (site / "index.html").write_text(landing)
+
+    with caplog.at_level(logging.WARNING, logger="tools.docs.publish"):
+        publish.publish(site, target, version="v1.2.0")
+
+    assert (target / "stable" / "index.html").read_text() == landing
+    assert (target / "1.2.0" / "index.html").read_text() == landing
+    assert not (target / "robots.txt").exists()
+    assert [record.getMessage() for record in caplog.records] == [
+        "stable names no canonical address under a version, so nothing is done for search engines"
+    ]
 
 
 def test_a_patch_release_gets_a_folder_of_its_own_and_replaces_stable(tmp_path: pathlib.Path) -> None:

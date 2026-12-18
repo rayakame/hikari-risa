@@ -1,9 +1,19 @@
 {% extends "base.html" %}
 
+{% block htmltitle %}
+  {# Under a version the theme no longer takes the landing page for the homepage and titles it "Home". #}
+  {% set root = config.site_url if config.site_url[-1:] == "/" else config.site_url ~ "/" %}
+  {% if page.canonical_url == root %}
+    <title>{{ config.site_name }}: Components V2 views for hikari</title>
+  {% else %}
+    {{ super() }}
+  {% endif %}
+{% endblock %}
+
 {% block extrahead %}
   <link rel="icon" href="{{ 'assets/images/logo-light.svg' | url }}" media="(prefers-color-scheme: dark)" type="image/svg+xml">
-  {# A pull request's preview is built under pr/<number> and disappears with it. #}
-  {% if "/pr/" in config.site_url %}
+  {# A pull request's preview disappears with it, and main may describe what no release has yet. #}
+  {% if "/pr/" in config.site_url or config.site_url[-5:] == "/main" %}
     <meta name="robots" content="noindex">
   {% endif %}
   {# Under a version the site URL loses its trailing slash. #}
