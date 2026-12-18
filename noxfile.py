@@ -134,7 +134,8 @@ def docs(session: nox.Session) -> None:
     session.run("zensical", "build", "--strict", "--clean")
     session.run("python", "-m", "tools.docs.embeds", "site")
     flags = ["--require-inventory-links"] if os.environ.get("CI") else []
-    if os.environ.get("MIKE_DOCS_VERSION", "").startswith("pr/"):
+    version = os.environ.get("MIKE_DOCS_VERSION", "")
+    if version == "main" or version.startswith("pr/"):
         flags.append("--expect-noindex")
     session.run("python", "-m", "tools.docs.check_site", "site", *flags)
 

@@ -130,8 +130,8 @@ def check_site(
     the design folders unpublished and resolve every relative image. An admonition's title
     runs into its text, so it must end like a sentence. The landing page must also carry the
     frame of its live preview and load the script that fills it. The overview of Get started
-    and of By example must link every page of its section. Only a pull request's preview asks
-    search engines not to index its pages, and every page of one does.
+    and of By example must link every page of its section. Only main and a pull request's preview
+    ask search engines not to index their pages, and every page of either does.
 
     Parameters
     ----------
@@ -141,7 +141,7 @@ def check_site(
         Also require the API pages to link into the Python and hikari documentation, which
         only happens when both object inventories were reachable during the build.
     expect_noindex
-        The site is the preview of a pull request.
+        The site is built for main or as the preview of a pull request.
 
     Returns
     -------
@@ -219,9 +219,9 @@ def _check_indexing(
     if (_NOINDEX in text) == expect_noindex:
         return []
     reason = (
-        "it is a preview of a pull request, but search engines may index it"
+        "it is built for main or as a preview, but search engines may index it"
         if expect_noindex
-        else "it asks search engines not to index it, but it is not a preview of a pull request"
+        else "it asks search engines not to index it, but it is built for neither main nor a preview"
     )
     return [f"{_relative(path, site)}: {reason}"]
 

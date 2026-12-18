@@ -368,7 +368,7 @@ def test_a_published_page_that_asks_not_to_be_indexed_is_reported(tmp_path: path
     _page(site, "get-started/index.html", extra=_NOINDEX)
 
     assert check_site.check_site(site) == [
-        "get-started/index.html: it asks search engines not to index it, but it is not a preview of a pull request"
+        "get-started/index.html: it asks search engines not to index it, but it is built for neither main nor a preview"
     ]
 
 
@@ -377,7 +377,7 @@ def test_a_preview_page_that_does_not_ask_not_to_be_indexed_is_reported(tmp_path
     _page(site, "index.html", extra=_NOINDEX)
 
     assert check_site.check_site(site, expect_noindex=True) == [
-        "get-started/index.html: it is a preview of a pull request, but search engines may index it"
+        "get-started/index.html: it is built for main or as a preview, but search engines may index it"
     ]
 
 

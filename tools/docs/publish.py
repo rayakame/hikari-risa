@@ -29,6 +29,9 @@ import re
 import shutil
 import typing
 
+if typing.TYPE_CHECKING:
+    import collections.abc
+
 __all__ = ("publish", "publish_preview", "release_folder", "remove_preview")
 
 _LOGGER: typing.Final[logging.Logger] = logging.getLogger("tools.docs.publish")
@@ -37,6 +40,8 @@ _STABLE: typing.Final = "stable"
 _PREVIEWS: typing.Final = "pr"
 _TAG: typing.Final = re.compile(r"v(\d+)\.(\d+)\.(\d+)")
 _FOLDER: typing.Final = re.compile(r"(\d+)\.(\d+)\.(\d+)")
+_VERSIONED: typing.Final = re.compile(r'<link rel="canonical" href="((https?://[^"]+/)(?:\d+\.\d+\.\d+|stable)/)">')
+_NOINDEX: typing.Final = '<meta name="robots" content="noindex">'
 _LINK_PREVIEW: typing.Final = re.compile(
     r'<meta (?:property="og:|name="twitter:|name="description")[^>]*>'
     r'|<script id="discord:component-embed"[^>]*>.*?</script>'
@@ -76,6 +81,9 @@ def release_folder(tag: str) -> str:
 def publish(site: pathlib.Path, target: pathlib.Path, *, version: str) -> None:
     """Place a built site into a gh-pages checkout and refresh its index files.
 
+    Once a release exists, the pages of stable name stable as their address, ``robots.txt`` names
+    its sitemap, and the pages of the release folders ask search engines not to index them.
+
     Parameters
     ----------
     site
@@ -113,6 +121,8 @@ def publish(site: pathlib.Path, target: pathlib.Path, *, version: str) -> None:
         # Before the first release main stands in for stable, which keeps the theme's outdated banner away.
         entries.append({"version": _MAIN, "title": _MAIN, "aliases": [] if releases else [_STABLE]})
     (target / "versions.json").write_text(json.dumps(entries, indent=2) + "\n", encoding="utf-8")
+    if releases:
+        _keep_search_engines_to_stable(target, releases)
     default = _STABLE if releases else _MAIN
     landing = target / default / "index.html"
     # A link preview reads only the page it was given, since crawlers do not follow the refresh.
@@ -124,6 +134,35 @@ def publish(site: pathlib.Path, target: pathlib.Path, *, version: str) -> None:
         shutil.copyfile(not_found, target / "404.html")
     (target / ".nojekyll").touch()
     _LOGGER.info("published %s as %s", version, folder)
+
+
+def _keep_search_engines_to_stable(target: pathlib.Path, releases: collections.abc.Sequence[str]) -> None:
+    """Leave stable as the one copy of the documentation that search engines index.
+
+    Stable is a copy of the newest release, so its pages name that release's folder as their
+    address, and each release would move it. They name stable instead, ``robots.txt`` names
+    the sitemap of stable, and the pages of the release folders ask not to be indexed.
+    """
+    stable = target / _STABLE
+    landing = stable / "index.html"
+    versioned = _VERSIONED.search(landing.read_text(encoding="utf-8")) if landing.is_file() else None
+    if versioned is None:
+        _LOGGER.warning("%s names no canonical address under a version, so nothing is done for search engines", _STABLE)
+        return
+    built_for, own = versioned[1], f"{versioned[2]}{_STABLE}/"
+    if built_for != own:
+        others = [path for path in (*stable.rglob("*.html"), *stable.rglob("sitemap.xml")) if path != landing]
+        # The landing page goes last, since its address tells a later run whether stable is done.
+        for path in (*others, landing):
+            text = path.read_text(encoding="utf-8")
+            if built_for in text:
+                path.write_text(text.replace(built_for, own), encoding="utf-8")
+    (target / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {own}sitemap.xml\n", encoding="utf-8")
+    for name in releases:
+        for path in (target / name).rglob("*.html"):
+            text = path.read_text(encoding="utf-8")
+            if _NOINDEX not in text:
+                path.write_text(text.replace("</head>", f"{_NOINDEX}\n</head>", 1), encoding="utf-8")
 
 
 def publish_preview(site: pathlib.Path, target: pathlib.Path, *, number: int) -> None:

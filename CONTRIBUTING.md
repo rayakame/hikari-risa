@@ -72,6 +72,11 @@ when it is the newest release. Release tags are `vX.Y.Z` with no suffix, and Git
 published, `main` carries the `stable` alias in `versions.json`, so no page shows the outdated banner.
 `tools/docs/publish.py` places a built version and keeps `versions.json` and the root redirect.
 
+Search engines are pointed at one copy of the site, `stable/`. It is a copy of the newest release, so `publish.py` makes
+its pages and its sitemap name `stable/` in place of the release's folder and writes a `robots.txt` that names that
+sitemap. The pages of the release folders ask not to be indexed, which `publish.py` adds to them, and so does `main/`,
+which may describe what no release has yet. No folder is closed to crawlers, so a link to any version keeps its preview.
+
 A pull request from a branch of this repository also gets a preview. `.github/workflows/docs-preview.yml` places it under
 `pr/<number>/` on `gh-pages` and names the link in a comment on the pull request, and `docs-preview-remove.yml` removes it
 when the pull request closes. A preview is missing from `versions.json`, so it shows no version selector and no outdated
