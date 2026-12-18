@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hikari-risa.rayakame.dev/stable/sitemap.xml
