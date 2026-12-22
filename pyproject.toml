@@ -65,7 +65,7 @@ changelog = [
 docs = [
     {include-group = "ruff"},
     "griffe-inherited-docstrings==1.1.4",
-    "griffelib==2.4.1",
+    "griffelib==2.5.0",
     "mkdocstrings-python==2.0.12",
     "pygments==2.21.0",
     "radixly~=1.0",
@@ -100,7 +100,7 @@ pytest = [
     "coverage==7.18.0",
     "fakeredis[lua]==2.41.0",
     "griffe-inherited-docstrings==1.1.4",
-    "griffelib==2.4.1",
+    "griffelib==2.5.0",
     "pygments==2.21.0",
     "pytest==9.2.0",
     "pytest-asyncio==1.5.0",
