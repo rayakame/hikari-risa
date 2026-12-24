@@ -166,7 +166,7 @@ jobs:
           PY_COLORS: "0"
 
       # A failed run uploads both reports too: it is the one whose tests Codecov should name.
-      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+      - uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         if: ${{ !cancelled() }}
         with:
           files: coverage.xml
@@ -175,7 +175,7 @@ jobs:
           # A fork's pull request gets no OIDC token and uploads the way Codecov takes from public repositories.
           use_oidc: ${{ !github.event.pull_request.head.repo.fork }}
 
-      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+      - uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         if: ${{ !cancelled() }}
         with:
           report_type: test_results
