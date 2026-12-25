@@ -73,7 +73,7 @@ docs = [
     "zensical==0.1.7",
 ]
 nox = [
-    "nox[uv]==2026.10.20",
+    "nox[uv]==2026.12.24",
 ]
 images = [
     "pillow==13.0.0",
