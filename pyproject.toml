@@ -76,7 +76,7 @@ nox = [
     "nox[uv]==2026.10.20",
 ]
 images = [
-    "pillow==13.0.0",
+    "pillow==13.1.0",
 ]
 lightbulb = [
     "hikari-lightbulb==3.2.7",
